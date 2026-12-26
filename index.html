@@ -1,1 +1,103 @@
+<!DOCTYPE html>
+<html lang="te">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AS Design Studio</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#101322;color:white}
+header{background:#202944;padding:20px;text-align:center}
+header h1{margin:0;color:#ffd166}
+header p{margin:8px 0 0;color:#ddd}
+.container{max-width:700px;margin:auto;padding:16px}
+.panel{background:#202944;padding:16px;border-radius:14px;margin-bottom:15px}
+label{display:block;margin:12px 0 6px}
+input,button{width:100%;padding:12px;border-radius:8px;border:0;margin:5px 0;font-size:16px}
+button{background:#ffd166;color:#151515;font-weight:bold}
+#design{width:100%;aspect-ratio:1/1;background:#fff;border-radius:10px;display:block}
+small{color:#ccc}
+</style>
+</head>
+<body>
+<header>
+<h1>AS DESIGN STUDIO</h1>
+<p>మీ ఆలోచనలకు అందమైన డిజైన్లు</p>
+</header>
+<div class="container">
+<div class="panel">
+<label>ఫోటో ఎంచుకోండి</label>
+<input type="file" id="photo" accept="image/*">
+
+<label>మీ తెలుగు టెక్స్ట్ రాయండి</label>
+<input type="text" id="words" placeholder="ఇక్కడ మీ పేరు రాయండి">
+
+<label>టెక్స్ట్ రంగు</label>
+<input type="color" id="color" value="#ff0000">
+
+<label>బ్యాక్‌గ్రౌండ్ రంగు</label>
+<input type="color" id="bg" value="#ffffff">
+
+<button onclick="drawDesign()">డిజైన్ తయారు చేయండి</button>
+<button onclick="downloadDesign()">HD PNG డౌన్‌లోడ్</button>
+</div>
+
+<div class="panel">
+<h3>మీ డిజైన్ ప్రివ్యూ</h3>
+<canvas id="design" width="1080" height="1080"></canvas>
+<small>మీ డిజైన్‌ను PNG రూపంలో సేవ్ చేసుకోవచ్చు.</small>
+</div>
+</div>
+
+<script>
+const canvas=document.getElementById("design");
+const ctx=canvas.getContext("2d");
+let uploadedImage=null;
+
+document.getElementById("photo").addEventListener("change",function(e){
+const file=e.target.files[0];
+if(!file)return;
+const img=new Image();
+img.onload=function(){uploadedImage=img;drawDesign();};
+img.src=URL.createObjectURL(file);
+});
+
+function drawDesign(){
+const bg=document.getElementById("bg").value;
+const words=document.getElementById("words").value;
+const color=document.getElementById("color").value;
+
+ctx.fillStyle=bg;
+ctx.fillRect(0,0,1080,1080);
+
+if(uploadedImage){
+const scale=Math.max(1080/uploadedImage.width,1080/uploadedImage.height);
+const w=uploadedImage.width*scale;
+const h=uploadedImage.height*scale;
+ctx.drawImage(uploadedImage,(1080-w)/2,(1080-h)/2,w,h);
+}
+
+if(words){
+ctx.textAlign="center";
+ctx.textBaseline="middle";
+ctx.font="bold 80px sans-serif";
+ctx.lineWidth=5;
+ctx.strokeStyle="#ffffff";
+ctx.strokeText(words,540,950);
+ctx.fillStyle=color;
+ctx.fillText(words,540,950);
+}
+}
+
+function downloadDesign(){
+drawDesign();
+const link=document.createElement("a");
+link.download="AS-Design-Studio.png";
+link.href=canvas.toDataURL("image/png");
+link.click();
+}
+drawDesign();
+</script>
+</body>
+</html>
 
