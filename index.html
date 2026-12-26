@@ -3,100 +3,71 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>AS Design Studio</title>
+<title>AS Studio</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;font-family:Arial,sans-serif;background:#101322;color:white}
-header{background:#202944;padding:20px;text-align:center}
-header h1{margin:0;color:#ffd166}
-header p{margin:8px 0 0;color:#ddd}
-.container{max-width:700px;margin:auto;padding:16px}
-.panel{background:#202944;padding:16px;border-radius:14px;margin-bottom:15px}
-label{display:block;margin:12px 0 6px}
-input,button{width:100%;padding:12px;border-radius:8px;border:0;margin:5px 0;font-size:16px}
-button{background:#ffd166;color:#151515;font-weight:bold}
-#design{width:100%;aspect-ratio:1/1;background:#fff;border-radius:10px;display:block}
-small{color:#ccc}
+body{margin:0;background:#101020;color:white;font-family:Arial,sans-serif;text-align:center}
+header{padding:25px;background:linear-gradient(120deg,#6d28d9,#db2777)}
+h1{margin:0;font-size:32px}
+header p{margin-bottom:0}
+main{padding:20px;max-width:650px;margin:auto}
+.panel{background:#202039;padding:22px;border-radius:18px;margin:18px 0}
+h2{color:#f9a8d4}
+input,button{padding:13px;margin:9px;border:0;border-radius:10px}
+button{background:#db2777;color:white;font-weight:bold;font-size:15px}
+button:active{transform:scale(.97)}
+#preview{max-width:100%;max-height:400px;margin-top:15px;border-radius:12px}
+#previewBox{display:none}
 </style>
 </head>
 <body>
 <header>
-<h1>AS DESIGN STUDIO</h1>
-<p>మీ ఆలోచనలకు అందమైన డిజైన్లు</p>
+<h1>✨ AS STUDIO ✨</h1>
+<p>మీ ఫోటోలకు కొత్త అందం</p>
 </header>
-<div class="container">
+<main>
 <div class="panel">
-<label>ఫోటో ఎంచుకోండి</label>
-<input type="file" id="photo" accept="image/*">
-
-<label>మీ తెలుగు టెక్స్ట్ రాయండి</label>
-<input type="text" id="words" placeholder="ఇక్కడ మీ పేరు రాయండి">
-
-<label>టెక్స్ట్ రంగు</label>
-<input type="color" id="color" value="#ff0000">
-
-<label>బ్యాక్‌గ్రౌండ్ రంగు</label>
-<input type="color" id="bg" value="#ffffff">
-
-<button onclick="drawDesign()">డిజైన్ తయారు చేయండి</button>
-<button onclick="downloadDesign()">HD PNG డౌన్‌లోడ్</button>
+<h2>📸 Choose Your Photo</h2>
+<input type="file" id="file" accept="image/*">
+<div id="previewBox">
+<img id="preview">
+<br>
+<button onclick="downloadImage('image/png')">HD PNG Download</button>
+<button onclick="downloadImage('image/jpeg')">HD JPG Download</button>
 </div>
-
+</div>
 <div class="panel">
-<h3>మీ డిజైన్ ప్రివ్యూ</h3>
-<canvas id="design" width="1080" height="1080"></canvas>
-<small>మీ డిజైన్‌ను PNG రూపంలో సేవ్ చేసుకోవచ్చు.</small>
+<h2>🎨 Photo Designs</h2>
+<p>Wedding • Birthday • Portrait • Telugu Designs</p>
+<p>మీ ఫోటోను ఎంచుకుని HDలో సేవ్ చేసుకోండి.</p>
 </div>
-</div>
-
+</main>
 <script>
-const canvas=document.getElementById("design");
-const ctx=canvas.getContext("2d");
-let uploadedImage=null;
-
-document.getElementById("photo").addEventListener("change",function(e){
-const file=e.target.files[0];
-if(!file)return;
+let photo=null;
+document.getElementById('file').onchange=function(e){
+const f=e.target.files[0];
+if(!f)return;
+if(!f.type.startsWith('image/'))return alert('Please select an image');
+photo=URL.createObjectURL(f);
+document.getElementById('preview').src=photo;
+document.getElementById('previewBox').style.display='block';
+};
+function downloadImage(type){
+if(!photo)return;
 const img=new Image();
-img.onload=function(){uploadedImage=img;drawDesign();};
-img.src=URL.createObjectURL(file);
-});
-
-function drawDesign(){
-const bg=document.getElementById("bg").value;
-const words=document.getElementById("words").value;
-const color=document.getElementById("color").value;
-
-ctx.fillStyle=bg;
-ctx.fillRect(0,0,1080,1080);
-
-if(uploadedImage){
-const scale=Math.max(1080/uploadedImage.width,1080/uploadedImage.height);
-const w=uploadedImage.width*scale;
-const h=uploadedImage.height*scale;
-ctx.drawImage(uploadedImage,(1080-w)/2,(1080-h)/2,w,h);
+img.onload=function(){
+const canvas=document.createElement('canvas');
+canvas.width=img.naturalWidth;
+canvas.height=img.naturalHeight;
+const ctx=canvas.getContext('2d');
+ctx.drawImage(img,0,0);
+const a=document.createElement('a');
+a.href=canvas.toDataURL(type,type==='image/jpeg'?0.95:undefined);
+a.download='AS-Studio.'+(type==='image/png'?'png':'jpg');
+a.click();
+};
+img.src=photo;
 }
-
-if(words){
-ctx.textAlign="center";
-ctx.textBaseline="middle";
-ctx.font="bold 80px sans-serif";
-ctx.lineWidth=5;
-ctx.strokeStyle="#ffffff";
-ctx.strokeText(words,540,950);
-ctx.fillStyle=color;
-ctx.fillText(words,540,950);
-}
-}
-
-function downloadDesign(){
-drawDesign();
-const link=document.createElement("a");
-link.download="AS-Design-Studio.png";
-link.href=canvas.toDataURL("image/png");
-link.click();
-}
-drawDesign();
 </script>
 </body>
 </html>
